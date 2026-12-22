@@ -1,0 +1,69 @@
+---
+interface Props {
+  active?: 'home' | 'films' | 'about' | 'journal';
+}
+
+const { active = 'home' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<header class="topbar">
+  <a href={base} class="brand" aria-label="Leon Vasari Film Archive">
+    <span class="lbl">LEON VASARI</span>
+    <span class="brand-line"></span>
+    <span class="lbl">FILM ARCHIVE</span>
+  </a>
+  <nav class="nav" aria-label="Primary">
+    <a href={`${base}films`} class:list={['lbl nav-link', { active: active === 'films' }]}>FILMS</a>
+    <a href={`${base}about`} class:list={['lbl nav-link', { active: active === 'about' }]}>ABOUT</a>
+    <a href={`${base}journal`} class:list={['lbl nav-link', { active: active === 'journal' }]}>JOURNAL</a>
+    <button class="burger" id="burgerBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mm-top">
+    <span class="lbl">LEON VASARI — ARCHIVE</span>
+    <button class="mm-close box lbl" id="mmClose" type="button">CLOSE</button>
+  </div>
+  <nav class="mm-links" aria-label="Mobile navigation">
+    <a href={base} class:list={['mm-link', { active: active === 'home' }]}>
+      <span class="mm-num lbl">01</span>
+      <span>Shelf</span>
+    </a>
+    <a href={`${base}films`} class:list={['mm-link', { active: active === 'films' }]}>
+      <span class="mm-num lbl">02</span>
+      <span>Films</span>
+    </a>
+    <a href={`${base}about`} class:list={['mm-link', { active: active === 'about' }]}>
+      <span class="mm-num lbl">03</span>
+      <span>About</span>
+    </a>
+    <a href={`${base}journal`} class:list={['mm-link', { active: active === 'journal' }]}>
+      <span class="mm-num lbl">04</span>
+      <span>Journal</span>
+    </a>
+  </nav>
+  <div class="mm-foot lbl">© LEON VASARI. ALL RIGHTS RESERVED.</div>
+</div>
+
+<script>
+  const burgerBtn = document.getElementById('burgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mmClose = document.getElementById('mmClose');
+
+  function setMenu(open: boolean) {
+    if (!mobileMenu || !burgerBtn) return;
+    mobileMenu.classList.toggle('open', open);
+    mobileMenu.setAttribute('aria-hidden', String(!open));
+    burgerBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  burgerBtn?.addEventListener('click', () => setMenu(true));
+  mmClose?.addEventListener('click', () => setMenu(false));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenu?.classList.contains('open')) setMenu(false);
+  });
+</script>

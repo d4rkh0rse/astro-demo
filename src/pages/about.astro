@@ -1,0 +1,80 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopBar from '../components/TopBar.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout title="About — Leon Vasari Film Archive" scroll={true}>
+  <TopBar active="about" />
+
+  <main class="page-wrap">
+    <header class="page-head">
+      <span class="page-kicker lbl">DIRECTOR &amp; ARCHIVE</span>
+      <h1 class="page-title">Leon Vasari</h1>
+      <p class="page-lead">
+        Twelve feature films shot between 1958 and 1989 across mountain valleys, harbour towns, and salt flats—preserved here in their original duotone VHS sleeves.
+      </p>
+    </header>
+
+    <div class="about-cols">
+      <section class="about-prose">
+        <p>
+          Leon Vasari worked largely outside the studio system, shooting on short ends of 35mm stock with a small crew of recurring collaborators. His early films—<em>The Silent Valley</em> (1958) and <em>River of Salt</em> (1964)—established a quiet, unhurried rhythm built around weather, labour, and unspoken debts.
+        </p>
+        <p>
+          During the 1970s his framing tightened. <em>Noon in Ashes</em> (1971) and <em>The Observer</em> (1973) traded pastoral landscapes for white salt plains and fluorescent corridors, earning cult status when small independent distributors issued them on magnetic tape in the late eighties.
+        </p>
+        <p>
+          This digital archive catalogues all twelve surviving home-video editions, matching each worn cardboard spine to its screen-printed front cover.
+        </p>
+      </section>
+
+      <aside class="about-facts">
+        <div class="fact-row">
+          <span class="lbl fact-k">ACTIVE YEARS</span>
+          <span class="fact-v">1958 — 1989</span>
+        </div>
+        <div class="fact-row">
+          <span class="lbl fact-k">SURVIVING REELS</span>
+          <span class="fact-v">12 Features (1,281 min)</span>
+        </div>
+        <div class="fact-row">
+          <span class="lbl fact-k">EDITION FORMAT</span>
+          <span class="fact-v">Duotone Cardboard VHS</span>
+        </div>
+        <div class="fact-row">
+          <span class="lbl fact-k">CATALOGUE</span>
+          <a href={`${base}films`} class="fact-link lbl">BROWSE ALL FILMS &rarr;</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <span class="lbl">© LEON VASARI. ALL RIGHTS RESERVED.</span>
+    <span class="lbl"><a href={base}>BACK TO SHELF</a></span>
+  </footer>
+</Layout>
+
+<style>
+  .about-cols{
+    display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:start;
+  }
+  .about-prose{display:grid;gap:20px;font-family:var(--serif);font-size:18px;line-height:1.6}
+  .about-facts{
+    background:var(--sheet);border:1px solid var(--line);border-radius:4px;
+    padding:8px 22px;
+  }
+  .fact-row{
+    padding:16px 0;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  .fact-row:last-child{border-bottom:0}
+  .fact-k{color:var(--muted)}
+  .fact-v{font-weight:600;font-size:14px;color:var(--ink)}
+  .fact-link{color:var(--cobalt)}
+  @media (max-width:767px){
+    .about-cols{grid-template-columns:1fr;gap:32px}
+  }
+</style>

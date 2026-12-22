@@ -1,26 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import TopBar from '../components/TopBar.astro';
 ---
 
 <Layout title="Leon Vasari — Film Archive">
+  <div class="preloader" id="preloader" role="status" aria-label="Loading Film Archive">
+    <span class="pl-kicker lbl">FILM ARCHIVE</span>
+    <div class="pl-title">Leon Vasari</div>
+    <div class="pl-bar"><div class="pl-fill" id="plFill"></div></div>
+    <span class="pl-pct lbl" id="plPct">0%</span>
+  </div>
+
   <div class="grain" aria-hidden="true"></div>
   <div id="probe" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <a href="#top" class="brand" aria-label="Leon Vasari Film Archive">
-      <span class="lbl">LEON VASARI</span>
-      <span class="brand-line"></span>
-      <span class="lbl">FILM ARCHIVE</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
-      <a href="#films" class="lbl nav-link">FILMS</a>
-      <a href="#about" class="lbl nav-link">ABOUT</a>
-      <a href="#journal" class="lbl nav-link">JOURNAL</a>
-      <button class="burger" type="button" aria-label="Menu">
-        <span></span><span></span>
-      </button>
-    </nav>
-  </header>
+  <TopBar active="home" />
 
   <div class="kanji kanji-l" aria-hidden="true">FILM</div>
   <div class="kanji kanji-r" aria-hidden="true">ARCHIVE</div>
@@ -122,18 +116,12 @@ import Layout from '../layouts/Layout.astro';
     --cy:43%;
   }
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{
-  width:100%;height:100%;overflow:hidden;
-  background:var(--paper);color:var(--ink);
-  font-family:var(--sans);
-  -webkit-font-smoothing:antialiased;
+body:not(.page-scroll){
   user-select:none;-webkit-user-select:none;
 }
 @media (pointer:fine){
-  html,body,button,a{cursor:none !important}
+  body:not(.page-scroll),body:not(.page-scroll) button,body:not(.page-scroll) a{cursor:none !important}
 }
-button,a{font:inherit;color:inherit;background:none;border:0;text-decoration:none}
 
 .grain{
   position:fixed;inset:0;z-index:40;pointer-events:none;
@@ -141,30 +129,29 @@ button,a{font:inherit;color:inherit;background:none;border:0;text-decoration:non
   background-size:220px 220px;
 }
 
-.lbl{
-  font-family:var(--sans);font-weight:600;
-  font-size:10.5px;line-height:1;letter-spacing:.14em;
-  text-transform:uppercase;
+.preloader{
+  position:fixed;inset:0;z-index:10000;background:var(--paper);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  clip-path:inset(0 0 0 0);
+  transition:clip-path .75s cubic-bezier(.76,0,.18,1);
 }
-.box{
-  display:inline-flex;align-items:center;justify-content:center;
-  height:21px;padding:0 8px;border:1px solid var(--rule);
+.preloader.done{clip-path:inset(0 0 100% 0);pointer-events:none}
+body:not(.loaded) .cursor{opacity:0}
+.pl-kicker{color:var(--muted)}
+.pl-title{
+  font-weight:600;font-size:clamp(32px,5vw,64px);line-height:1;
+  letter-spacing:-.025em;color:var(--cobalt);
 }
-
-.topbar{
-  position:fixed;top:0;left:0;right:0;height:76px;padding:0 36px;
-  display:flex;align-items:center;justify-content:space-between;
-  color:var(--cobalt);z-index:20;
+.pl-bar{
+  width:min(240px,58vw);height:2px;background:rgba(31,63,176,.18);
+  overflow:hidden;margin-top:6px;
 }
-.brand{display:flex;align-items:center;gap:16px}
-.brand-line{width:40px;height:1px;background:var(--cobalt);display:block}
-.nav{display:flex;align-items:center;gap:34px}
-.nav-link{transition:opacity .25s var(--ease)}
-.nav-link:hover{opacity:.65}
-.burger{
-  width:26px;height:12px;display:flex;flex-direction:column;justify-content:space-between;
+.pl-fill{
+  width:100%;height:100%;background:var(--cobalt);
+  transform:scaleX(0);transform-origin:left center;
+  transition:transform .25s var(--ease);
 }
-.burger span{display:block;width:100%;height:1.5px;background:var(--cobalt)}
+.pl-pct{color:var(--cobalt);font-variant-numeric:tabular-nums}
 
 .kanji{
   position:fixed;z-index:1;pointer-events:none;
@@ -410,7 +397,46 @@ button,a{font:inherit;color:inherit;background:none;border:0;text-decoration:non
 <script>
 import { SHEET, CROP, FILMS, INK_CIRCLES } from '../data/films';
 
-Object.values(SHEET).forEach(([url]) => { const img = new Image(); img.src = url; });
+const preloader = document.getElementById('preloader');
+const plFill = document.getElementById('plFill');
+const plPct = document.getElementById('plPct');
+
+(() => {
+  const sheetEntries = Object.values(SHEET);
+  const total = sheetEntries.length + 1;
+  let loaded = 0;
+  let finished = false;
+
+  function setProgress(n: number) {
+    const p = Math.min(1, n / total);
+    if (plFill) plFill.style.transform = `scaleX(${p.toFixed(3)})`;
+    if (plPct) plPct.textContent = `${Math.round(p * 100)}%`;
+  }
+
+  function finishPreloader() {
+    if (finished) return;
+    finished = true;
+    setProgress(total);
+    document.body.classList.add('loaded');
+    setTimeout(() => preloader?.classList.add('done'), 140);
+  }
+
+  function stepDone() {
+    loaded++;
+    setProgress(loaded);
+    if (loaded >= total) finishPreloader();
+  }
+
+  sheetEntries.forEach(([url]) => {
+    const img = new Image();
+    img.onload = stepDone;
+    img.onerror = stepDone;
+    img.src = url;
+  });
+
+  document.fonts.ready.then(stepDone, stepDone);
+  setTimeout(finishPreloader, 5000);
+})();
 
 (() => {
   const c = document.createElement('canvas');
@@ -591,10 +617,21 @@ function F(r: number) {
   return r * (ws + gap) + (d - ws + 1.4 * gap) * B(r);
 }
 
-let T = 5 + 12;
+const paramFilm = new URLSearchParams(location.search).get('film');
+const foundIdx = paramFilm ? FILMS.findIndex(f => f.id === paramFilm) : -1;
+const initIdx = foundIdx >= 0 ? foundIdx : 5;
+
+let T = initIdx + 12;
 let s = T;
-let activeIdx = 5;
-let tlYear = FILMS[5].year;
+let activeIdx = initIdx;
+let tlYear = FILMS[initIdx].year;
+
+if (foundIdx >= 0) {
+  const f = FILMS[initIdx];
+  document.getElementById('capTitle')!.textContent = f.title;
+  document.getElementById('capSub')!.textContent = `ARCHIVE REEL ${String(initIdx + 1).padStart(2, '0')} / LEON VASARI`;
+  document.getElementById('capYear')!.textContent = `${f.year} — ${f.genre.toUpperCase()}`;
+}
 
 let mx = winW / 2, my = winH / 2, mouseDirty = true;
 let cx = mx, cy = my;

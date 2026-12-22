@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopBar from '../components/TopBar.astro';
+
+const base = import.meta.env.BASE_URL;
+
+const ENTRIES = [
+  {
+    date: 'AUTUMN 2026',
+    tag: 'RESTORATION NOTE',
+    title: 'Screen-printing the Cobalt & Vermilion Sleeves',
+    body: 'Before uniform plastic clamshells took over rental shops, Vasari’s distributor printed each sleeve in two-pass ink on uncoated board. Our digital scans preserve the scuff marks along every spine crease.',
+    film: 'noon'
+  },
+  {
+    date: 'SUMMER 2026',
+    tag: 'ESSAY',
+    title: 'Architecture of Silence in The Observer (1973)',
+    body: 'Shot almost entirely between midnight and four in the morning inside an empty municipal annex, The Observer uses long corridor pans to turn routine security rounds into slow-burn paranoia.',
+    film: 'observer'
+  },
+  {
+    date: 'SPRING 2026',
+    tag: 'FIELD LOG',
+    title: 'Locating the Original River of Salt Print',
+    body: 'Thought lost for two decades after a warehouse flood, the 121-minute workprint surfaced in a harbour-side projection booth—allowing the 1964 drama to return to the archive intact.',
+    film: 'river'
+  }
+];
+---
+
+<Layout title="Journal — Leon Vasari Film Archive" scroll={true}>
+  <TopBar active="journal" />
+
+  <main class="page-wrap">
+    <header class="page-head">
+      <span class="page-kicker lbl">DISPATCHES &amp; ESSAYS</span>
+      <h1 class="page-title">Archive Journal</h1>
+      <p class="page-lead">
+        Restoration logs, projectionist notes, and essays on Leon Vasari’s twelve surviving tapes.
+      </p>
+    </header>
+
+    <div class="journal-list">
+      {ENTRIES.map((entry) => (
+        <article class="j-item">
+          <div class="j-meta">
+            <span class="lbl j-date">{entry.date}</span>
+            <span class="lbl j-tag">{entry.tag}</span>
+          </div>
+          <div class="j-main">
+            <h2>{entry.title}</h2>
+            <p>{entry.body}</p>
+            <a href={`${base}?film=${entry.film}`} class="lbl j-link">OPEN TAPE ON SHELF &rarr;</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <span class="lbl">© LEON VASARI. ALL RIGHTS RESERVED.</span>
+    <span class="lbl"><a href={base}>BACK TO SHELF</a></span>
+  </footer>
+</Layout>
+
+<style>
+  .journal-list{display:grid;gap:0}
+  .j-item{
+    display:grid;grid-template-columns:220px 1fr;gap:28px;
+    padding:32px 0;border-bottom:1px solid var(--line);
+  }
+  .j-meta{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+  .j-date{color:var(--muted)}
+  .j-tag{color:var(--cobalt)}
+  .j-main h2{
+    font-weight:600;font-size:clamp(24px,2.8vw,34px);line-height:1.1;
+    letter-spacing:-.02em;color:var(--ink);margin-bottom:12px;
+  }
+  .j-main p{
+    font-family:var(--serif);font-size:17.5px;line-height:1.55;
+    color:var(--ink);max-width:58ch;margin-bottom:16px;
+  }
+  .j-link{color:var(--cobalt);display:inline-block}
+  @media (max-width:767px){
+    .j-item{grid-template-columns:1fr;gap:12px;padding:24px 0}
+  }
+</style>
