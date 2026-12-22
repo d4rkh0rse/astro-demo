@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Sibling standalone projects in d:\Node_project
+blog_writer/
+bowl-room/
+leon-vasari/
+url_to_reel/
