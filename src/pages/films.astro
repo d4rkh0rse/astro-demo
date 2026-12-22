@@ -3,7 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import TopBar from '../components/TopBar.astro';
 import { FILMS, CROP, SHEET } from '../data/films';
 
-const base = import.meta.env.BASE_URL;
+const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
 function coverStyle(id: string) {
   const [sheetId, x, y, w, h] = CROP[`cover-${id}`];
